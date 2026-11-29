@@ -1,10 +1,19 @@
+
 name: EP3 - Pipeline CI/CD ms-producto
 
 on:
   push:
-    branches: [main, develop, feature/ep3-observabilidad]
+    branches:
+      - main
+      - develop
+      - feature/ep3-observabilidad
+
   pull_request:
-    branches: [main, develop, feature/ep3-observabilidad]
+    branches:
+      - main
+      - develop
+      - feature/ep3-observabilidad
+
   workflow_dispatch:
 
 permissions:
@@ -12,6 +21,9 @@ permissions:
 
 jobs:
 
+  # ==========================================
+  # 1. SONARQUBE - CALIDAD DEL CODIGO
+  # ==========================================
   sonarqube:
     name: Analisis de calidad SonarQube
     runs-on: ubuntu-latest
@@ -54,7 +66,9 @@ jobs:
             -Dsonar.host.url=https://sonarcloud.io \
             -Dsonar.qualitygate.wait=true
 
-  
+  # ==========================================
+  # 2. TRIVY - ANALISIS DE VULNERABILIDADES
+  # ==========================================
   vulnerabilidades:
     name: Analisis de vulnerabilidades Trivy
     runs-on: ubuntu-latest
@@ -88,6 +102,9 @@ jobs:
           version: v0.76.2
           timeout: 10m
 
+  # ==========================================
+  # 3. AUDITORIA AUTOMATIZADA DE SEGURIDAD
+  # ==========================================
   auditoria:
     name: Auditoria de seguridad EP3
     runs-on: ubuntu-latest
@@ -99,9 +116,13 @@ jobs:
       - name: Ejecutar politicas de seguridad
         run: python3 scripts/auditoria_ep3.py
 
+  # ==========================================
+  # 4. PRUEBAS AUTOMATIZADAS Y GENERACION JAR
+  # ==========================================
   pruebas:
     name: Pruebas automatizadas
     runs-on: ubuntu-latest
+
     defaults:
       run:
         working-directory: ms-producto
@@ -137,9 +158,17 @@ jobs:
           path: ms-producto/target/surefire-reports/
           if-no-files-found: ignore
 
+  # ==========================================
+  # 5. DESPLIEGUE DOCKER
+  # ==========================================
   despliegue:
     name: Despliegue simulado con Docker
-    needs: [pruebas, auditoria, vulnerabilidades, sonarqube]
+    needs:
+      - pruebas
+      - auditoria
+      - vulnerabilidades
+      - sonarqube
+
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
 
@@ -150,6 +179,7 @@ jobs:
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v7
+
       - name: Recuperar JAR compilado
         uses: actions/download-artifact@v4
         with:
@@ -172,7 +202,6 @@ jobs:
             -t ms-producto:ep2 \
             -t ms-producto:${{ github.sha }} \
             target
- .
 
       - name: Crear credenciales temporales
         run: |
@@ -200,7 +229,7 @@ jobs:
             sleep 3
           done
 
-          echo "ERROR: La API no respondió correctamente"
+          echo "ERROR: La API no respondio correctamente"
           exit 1
 
       - name: Mostrar registros si hay errores
