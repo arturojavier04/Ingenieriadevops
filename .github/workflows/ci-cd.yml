@@ -102,14 +102,6 @@ jobs:
   pruebas:
     name: Pruebas automatizadas
     runs-on: ubuntu-latest
-      - name: Guardar JAR para despliegue
-        uses: actions/upload-artifact@v4
-        with:
-          name: ms-producto-jar
-          path: ms-producto/target/*.jar
-          if-no-files-found: error
-          retention-days: 7
-
     defaults:
       run:
         working-directory: ms-producto
@@ -128,6 +120,14 @@ jobs:
 
       - name: Ejecutar pruebas y construir JAR
         run: mvn -B -ntp clean verify
+
+      - name: Guardar JAR para despliegue
+        uses: actions/upload-artifact@v4
+        with:
+          name: ms-producto-jar
+          path: ms-producto/target/*.jar
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Guardar resultados de pruebas
         if: always()
