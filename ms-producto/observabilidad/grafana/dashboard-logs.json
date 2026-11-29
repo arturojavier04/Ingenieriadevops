@@ -1,0 +1,31 @@
+{
+  "uid": "ep3-ms-producto-logs",
+  "title": "EP3 - Logs de ms-producto",
+  "schemaVersion": 42,
+  "tags": ["ep3", "logs"],
+  "timezone": "browser",
+  "time": { "from": "now-30m", "to": "now" },
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "logs",
+      "title": "Logs de ms-producto",
+      "datasource": { "type": "loki", "uid": "loki-ep3" },
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 12 },
+      "targets": [
+        { "refId": "A", "expr": "{service=\"ms-producto\"}", "queryType": "range" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "logs",
+      "title": "Errores de ms-producto",
+      "datasource": { "type": "loki", "uid": "loki-ep3" },
+      "gridPos": { "x": 0, "y": 12, "w": 24, "h": 10 },
+      "targets": [
+        { "refId": "A", "expr": "{service=\"ms-producto\",level=\"ERROR\"}", "queryType": "range" }
+      ]
+    }
+  ]
+}

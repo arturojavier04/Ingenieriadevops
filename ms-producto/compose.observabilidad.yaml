@@ -1,4 +1,11 @@
 services:
+  ms-producto:
+    environment:
+      LOGGING_CONFIG: file:/etc/ep3/logback.xml
+    volumes:
+      - ./observabilidad/logback.xml:/etc/ep3/logback.xml:ro
+      - producto_logs:/app/logs
+
   prometheus:
     image: prom/prometheus:latest
     restart: unless-stopped
@@ -24,6 +31,10 @@ services:
       - ./observabilidad/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./observabilidad/grafana/dashboard-ms-producto.json:/var/lib/grafana/dashboards/dashboard-ms-producto.json:ro
       - ./observabilidad/grafana/dashboard-ci-cd.json:/var/lib/grafana/dashboards/dashboard-ci-cd.json:ro
+      - ./observabilidad/grafana/dashboard-logs.json:/var/lib/grafana/dashboards/dashboard-logs.json:ro
+    networks:
+      - default
+      - logging
     depends_on:
       - prometheus
 
@@ -41,6 +52,39 @@ services:
       - ./target/site/jacoco:/data/jacoco:ro
     # Port 9109 is available only inside the Docker network; do not expose it publicly.
 
+  loki:
+    image: grafana/loki:3.7.11
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/ep3.yaml"]
+    volumes:
+      - ./observabilidad/loki.yaml:/etc/loki/ep3.yaml:ro
+      - loki_data:/loki
+    networks: [logging]
+    mem_limit: 512m
+
+  alloy:
+    image: grafana/alloy:v1.22.0
+    restart: unless-stopped
+    command: ["run", "--storage.path=/var/lib/alloy/data", "/etc/alloy/config.alloy"]
+    environment:
+      EP3_COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME}
+    volumes:
+      - ./observabilidad/config.alloy:/etc/alloy/config.alloy:ro
+      - producto_logs:/var/log/ms-producto:ro
+      - alloy_data:/var/lib/alloy/data
+    depends_on:
+      - loki
+      - ms-producto
+    networks: [logging]
+    mem_limit: 256m
+
+networks:
+  logging:
+    internal: true
+
 volumes:
   prometheus_data:
   grafana_data:
+  producto_logs:
+  loki_data:
+  alloy_data:

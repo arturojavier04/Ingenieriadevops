@@ -23,6 +23,9 @@ RUN apt-get update \
 
 COPY --from=build /app/target/*.jar app.jar
 
+# El volumen de logs hereda los permisos de este directorio.
+RUN install -d -o 10001 -g 10001 -m 0755 /app/logs
+
 # Ejecutar con usuario sin privilegios
 USER 10001:10001
 
