@@ -46,10 +46,8 @@ services:
       GITHUB_REPOSITORY: arturojavier04/Ingenieriadevops
       GITHUB_BRANCH: feature/ep3-observabilidad
       GITHUB_WORKFLOW: ci-cd.yml
-      JACOCO_XML: /data/jacoco/jacoco.xml
     volumes:
       - ./observabilidad/ci_metrics_exporter.py:/app/ci_metrics_exporter.py:ro
-      - ./target/site/jacoco:/data/jacoco:ro
     # Port 9109 is available only inside the Docker network; do not expose it publicly.
 
   loki:

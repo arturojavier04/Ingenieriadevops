@@ -151,6 +151,17 @@ jobs:
       - name: Ejecutar pruebas y construir JAR
         run: mvn -B -ntp clean verify
 
+      - name: Generar metricas de cobertura de CI
+        run: python3 ../scripts/ci_metrics.py coverage target/ci-metrics/coverage.json
+
+      - name: Publicar metricas de cobertura de CI
+        uses: actions/upload-artifact@v4
+        with:
+          name: ep3-coverage-${{ github.run_attempt }}
+          path: ms-producto/target/ci-metrics/coverage.json
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Guardar JAR para despliegue
         uses: actions/upload-artifact@v4
         with:
@@ -217,29 +228,24 @@ jobs:
           echo "MYSQL_PASSWORD=$(openssl rand -hex 20)" >> "$GITHUB_ENV"
           echo "MYSQL_ROOT_PASSWORD=$(openssl rand -hex 20)" >> "$GITHUB_ENV"
 
-      - name: Desplegar contenedores
-        run: docker compose up -d --no-build
+      - name: Descargar imagen MySQL antes de medir
+        run: docker compose pull mysql
+
+      - name: Medir despliegue simulado hasta HTTP 200
+        id: medir_despliegue
+        run: python3 ../scripts/ci_metrics.py deployment target/ci-metrics/deployment.json
+
+      - name: Publicar metricas del despliegue simulado
+        if: ${{ !cancelled() && (steps.medir_despliegue.outcome == 'success' || steps.medir_despliegue.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ep3-deployment-${{ github.run_attempt }}
+          path: ms-producto/target/ci-metrics/deployment.json
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Comprobar servicios
         run: docker compose ps
-
-      - name: Verificar respuesta de la API
-        run: |
-          for intento in {1..30}; do
-            codigo=$(curl -s -o /dev/null -w "%{http_code}" \
-              http://localhost:8083/api/productos || true)
-
-            if [ "$codigo" = "200" ]; then
-              echo "API funcionando correctamente: HTTP 200"
-              exit 0
-            fi
-
-            echo "Esperando API. Intento $intento"
-            sleep 3
-          done
-
-          echo "ERROR: La API no respondio correctamente"
-          exit 1
 
       - name: Mostrar registros si hay errores
         if: failure()
