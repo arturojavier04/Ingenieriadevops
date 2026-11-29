@@ -13,6 +13,7 @@ permissions:
 
 jobs:
 
+  
   vulnerabilidades:
     name: Analisis de vulnerabilidades Trivy
     runs-on: ubuntu-latest
@@ -20,6 +21,18 @@ jobs:
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
+
+      - name: Configurar Java 21 y cache Maven
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: ms-producto/pom.xml
+
+      - name: Preparar dependencias Maven
+        working-directory: ms-producto
+        run: mvn -B -ntp dependency:resolve
 
       - name: Analizar dependencias con Trivy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
