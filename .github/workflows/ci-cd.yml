@@ -2,7 +2,7 @@ name: EP3 - Pipeline CI/CD ms-producto
 
 on:
   push:
-    branches: [main, develop, feature/ep3-observabilidad]
+    branches: [main, develop, feature/ep3-observabilidad, test/ep3-bloqueo-seguridad]
   pull_request:
     branches: [main, develop, feature/ep3-observabilidad]
   workflow_dispatch:

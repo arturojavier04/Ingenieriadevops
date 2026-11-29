@@ -56,6 +56,10 @@ comprobar(
     "No hay archivos .env ni claves privadas comunes versionados"
 )
 
+comprobar(
+    False,
+    "PRUEBA CONTROLADA EP3: incumplimiento de seguridad simulado"
+)
 print()
 if errores:
     print(f"AUDITORÍA RECHAZADA: {len(errores)} incumplimiento(s)")
