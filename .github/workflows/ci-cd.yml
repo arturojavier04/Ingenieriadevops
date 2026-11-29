@@ -1,12 +1,10 @@
-
-name: EP2 - Pipeline CI/CD ms-producto
-
+name: EP3 - Pipeline CI/CD ms-producto
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, feature/ep3-observabilidad]
   pull_request:
-    branches: [main, develop]
+    branches: [main, develop, feature/ep3-observabilidad]
   workflow_dispatch:
 
 
@@ -14,6 +12,19 @@ permissions:
   contents: read
 
 jobs:
+
+
+  auditoria:
+    name: Auditoria de seguridad EP3
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Ejecutar politicas de seguridad
+        run: python3 scripts/auditoria_ep3.py
+
   pruebas:
     name: Pruebas automatizadas
     runs-on: ubuntu-latest
@@ -47,7 +58,7 @@ jobs:
 
   despliegue:
     name: Despliegue simulado con Docker
-    needs: pruebas
+    needs: [pruebas, auditoria]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
 
