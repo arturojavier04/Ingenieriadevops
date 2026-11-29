@@ -1,4 +1,3 @@
-
 global:
   scrape_interval: 15s
   evaluation_interval: 15s
@@ -10,3 +9,9 @@ scrape_configs:
       - targets:
           - "ms-producto:8083"
 
+  - job_name: "ep3-ci-cd"
+    scrape_interval: 60s
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - "ci-metrics-exporter:9109"

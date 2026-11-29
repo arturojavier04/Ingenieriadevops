@@ -1,4 +1,3 @@
-
 services:
   prometheus:
     image: prom/prometheus:latest
@@ -13,6 +12,7 @@ services:
       - "--storage.tsdb.path=/prometheus"
     depends_on:
       - ms-producto
+      - ci-metrics-exporter
 
   grafana:
     image: grafana/grafana:latest
@@ -23,8 +23,23 @@ services:
       - grafana_data:/var/lib/grafana
       - ./observabilidad/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./observabilidad/grafana/dashboard-ms-producto.json:/var/lib/grafana/dashboards/dashboard-ms-producto.json:ro
+      - ./observabilidad/grafana/dashboard-ci-cd.json:/var/lib/grafana/dashboards/dashboard-ci-cd.json:ro
     depends_on:
       - prometheus
+
+  ci-metrics-exporter:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "-u", "/app/ci_metrics_exporter.py"]
+    environment:
+      GITHUB_REPOSITORY: arturojavier04/Ingenieriadevops
+      GITHUB_BRANCH: feature/ep3-observabilidad
+      GITHUB_WORKFLOW: ci-cd.yml
+      JACOCO_XML: /data/jacoco/jacoco.xml
+    volumes:
+      - ./observabilidad/ci_metrics_exporter.py:/app/ci_metrics_exporter.py:ro
+      - ./target/site/jacoco:/data/jacoco:ro
+    # Port 9109 is available only inside the Docker network; do not expose it publicly.
 
 volumes:
   prometheus_data:
