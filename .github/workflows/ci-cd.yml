@@ -50,6 +50,14 @@ jobs:
         working-directory: ms-producto
         run: mvn -B -ntp clean verify
 
+      - name: Verificar reporte de cobertura JaCoCo
+        working-directory: ms-producto
+        run: |
+          echo "Comprobando reporte JaCoCo..."
+          test -s target/site/jacoco/jacoco.xml
+          ls -lh target/site/jacoco/jacoco.xml
+          echo "Reporte de cobertura generado correctamente"
+
       - name: Autenticar con SonarQube Cloud
         id: sonar-auth
         uses: SonarSource/sonarqube-auth-action@v1
