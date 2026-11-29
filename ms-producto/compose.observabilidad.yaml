@@ -7,7 +7,7 @@ services:
       - producto_logs:/app/logs
 
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
     restart: unless-stopped
     ports:
       - "127.0.0.1:9090:9090"
@@ -22,7 +22,7 @@ services:
       - ci-metrics-exporter
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
     restart: unless-stopped
     ports:
       - "127.0.0.1:3000:3000"
