@@ -13,6 +13,28 @@ permissions:
 
 jobs:
 
+  vulnerabilidades:
+    name: Analisis de vulnerabilidades Trivy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Analizar dependencias con Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: ms-producto
+          scanners: vuln
+          format: table
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          version: v0.76.2
+          timeout: 10m
+
+
 
   auditoria:
     name: Auditoria de seguridad EP3
@@ -58,7 +80,7 @@ jobs:
 
   despliegue:
     name: Despliegue simulado con Docker
-    needs: [pruebas, auditoria]
+    needs: [pruebas, auditoria, vulnerabilidades]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
 
