@@ -7,12 +7,10 @@ on:
     branches: [main, develop, feature/ep3-observabilidad]
   workflow_dispatch:
 
-
 permissions:
   contents: read
 
 jobs:
-
 
   sonarqube:
     name: Analisis de calidad SonarQube
@@ -56,7 +54,6 @@ jobs:
             -Dsonar.host.url=https://sonarcloud.io \
             -Dsonar.qualitygate.wait=true
 
-
   
   vulnerabilidades:
     name: Analisis de vulnerabilidades Trivy
@@ -91,8 +88,6 @@ jobs:
           version: v0.76.2
           timeout: 10m
 
-
-
   auditoria:
     name: Auditoria de seguridad EP3
     runs-on: ubuntu-latest
@@ -107,6 +102,13 @@ jobs:
   pruebas:
     name: Pruebas automatizadas
     runs-on: ubuntu-latest
+      - name: Guardar JAR para despliegue
+        uses: actions/upload-artifact@v4
+        with:
+          name: ms-producto-jar
+          path: ms-producto/target/*.jar
+          if-no-files-found: error
+          retention-days: 7
 
     defaults:
       run:
@@ -148,6 +150,11 @@ jobs:
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v7
+      - name: Recuperar JAR compilado
+        uses: actions/download-artifact@v4
+        with:
+          name: ms-producto-jar
+          path: ms-producto/target
 
       - name: Comprobar Docker
         run: |
@@ -156,18 +163,16 @@ jobs:
 
       - name: Construir imagen Docker
         run: |
-          echo "Directorio actual:"
-          pwd
+          echo "Comprobando JAR generado:"
+          ls -lh target/*.jar
 
-          echo "Archivos disponibles:"
-          ls -la
-
-          echo "Comprobando Dockerfile:"
-          test -f Dockerfile
-
+          echo "Construyendo imagen sin recompilar Maven:"
           docker build \
+            -f Dockerfile.ci \
             -t ms-producto:ep2 \
-            -t ms-producto:${{ github.sha }} .
+            -t ms-producto:${{ github.sha }} \
+            target
+ .
 
       - name: Crear credenciales temporales
         run: |

@@ -1,0 +1,21 @@
+FROM eclipse-temurin:21-jre
+
+WORKDIR /app
+
+# Instalar curl para comprobar la disponibilidad
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copiar el JAR compilado previamente por GitHub Actions
+COPY *.jar app.jar
+
+# Ejecutar sin privilegios de root
+USER 10001:10001
+
+EXPOSE 8083
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD curl -fsS http://localhost:8083/api/productos || exit 1
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
