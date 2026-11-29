@@ -1,8 +1,17 @@
 # Proyecto Microservicio - Asignatura DevOps (DOY0101)
 
+## Evaluación Parcial 3
+
+La guía de EP3 describe el entorno Docker Compose de siete servicios, las métricas y logs, las pruebas y los controles del pipeline. La revisión local y las ejecuciones históricas de GitHub tienen evidencia separada. Kubernetes y cloud quedan pendientes de integración.
+
+- [Estado y documentación EP3](Documentacion/EP3/README.md)
+- [Reproducción local](Documentacion/EP3/05-Reproduccion-local.md)
+- [Matriz de evidencias IE1–IE6](Documentacion/EP3/evidencias/Matriz-IE1-IE6.md)
+
 ## Integrantes
-* Javier Cruz
-* Yerickson Rodriguez               
+
+- Javier Cruz
+- Yerickson Rodriguez
 
 ---
 
@@ -48,7 +57,9 @@ Las dificultades tecnicas vinieron principalmente del lado de los push y pull co
 
 ---
 
-# Evaluación Parcial 2: Pipeline CI/CD (DOY0101)
+## Evaluación Parcial 2 — registro histórico
+
+Las secciones siguientes conservan el alcance de EP2. El workflow y las políticas vigentes se describen en la guía de EP3.
 
 ## 3. Descripción del pipeline
 
@@ -109,15 +120,15 @@ El pipeline está en `.github/workflows/ci-cd.yml` (workflow "EP2 - Pipeline CI/
 
 - **Herramientas usadas:** Claude (Anthropic) [agregar Gemini u otras si corresponde].
 - **Cómo se aplicaron:** apoyo para revisar el estado del repositorio, preparar la estructura de los workflows y redactar la parte descriptiva de este README. El equipo revisó y validó el contenido.
-- **Cita:** [agregar la referencia según https://bibliotecas.duoc.cl/ia]
+- **Cita pendiente del equipo:** [guía de Bibliotecas DUOC UC](https://bibliotecas.duoc.cl/ia).
 
 ## 10. Conclusiones y reflexiones individuales
 
 ### Javier Cruz y Yerickson Rodriguez
-[Como equipo aprendimos la importancia de trabajar de manera colaborativa en el desarrollo y despliegue de aplicaciones, utilizando herramientas como Git, GitHub y Docker.
+Como equipo aprendimos la importancia de trabajar de manera colaborativa en el desarrollo y despliegue de aplicaciones, utilizando herramientas como Git, GitHub y Docker.
 
 Comprendimos cómo organizar el trabajo mediante ramas, commits y Pull Requests, además de la importancia de implementar procesos de integración y despliegue continuo (CI/CD).
 
 También adquirimos conocimientos sobre la creación y administración de contenedores, la automatización de pruebas, la seguridad de las aplicaciones y la optimización de recursos.
 
-En general durante esta experiencia nos permitió comprender como poder aplicar los principios de DevOps en un proyecto real, mejorando nuestra organización, comunicación y capacidad para resolver problemas en equipo.]
+En general durante esta experiencia nos permitió comprender como poder aplicar los principios de DevOps en un proyecto real, mejorando nuestra organización, comunicación y capacidad para resolver problemas en equipo.

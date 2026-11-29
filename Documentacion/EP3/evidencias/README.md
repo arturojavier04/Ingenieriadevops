@@ -1,4 +1,7 @@
 # Evidencias visuales de la EP3 — Ingeniería DevOps
+
+Este índice conserva capturas históricas. Los resultados vigentes, los comandos y los nombres de las capturas pendientes figuran en la [matriz IE1–IE6](Matriz-IE1-IE6.md). Las siete imágenes complementarias se describen en [JaCoCo y métricas CI/CD históricas](README-NUEVAS-CICD.md).
+
 ## Monitoreo (IE1 e IE3)
 
 | Archivo | Evidencia |
