@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-producto
+spec:
+  template:
+    spec:
+      securityContext:
+        fsGroup: 10001
+      containers:
+        - name: ms-producto
+          env:
+            - name: LOGGING_CONFIG
+              value: file:/etc/ep3/logback.xml
+          volumeMounts:
+            - name: logs
+              mountPath: /app/logs
+            - name: logback-config
+              mountPath: /etc/ep3/logback.xml
+              subPath: logback.xml
+        - name: alloy
+          image: grafana/alloy:v1.22.0
+          args:
+            - run
+            - --storage.path=/var/lib/alloy/data
+            - /etc/alloy/config.alloy
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+          volumeMounts:
+            - name: logs
+              mountPath: /var/log/ms-producto
+              readOnly: true
+            - name: alloy-config
+              mountPath: /etc/alloy/config.alloy
+              subPath: config.alloy
+      volumes:
+        - name: logs
+          emptyDir: {}
+        - name: logback-config
+          configMap:
+            name: logback-config
+        - name: alloy-config
+          configMap:
+            name: alloy-config
+

@@ -1,0 +1,27 @@
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+
+    <appender name="CENTRAL_LOG" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>/app/logs/ms-producto.log</file>
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>INFO</level>
+        </filter>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>/app/logs/ms-producto.%d{yyyy-MM-dd,UTC}.%i.log.gz</fileNamePattern>
+            <maxFileSize>5MB</maxFileSize>
+            <maxHistory>3</maxHistory>
+            <totalSizeCap>25MB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <!-- Preserve only fixed message prefixes. For other events retain level and logger.
+                 Do not write arguments, MDC or exception traces to the shared file. -->
+            <pattern>%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX,UTC} %level %logger - %replace(%msg){'(?s)^(?:(Starting MsProductoApplication|Started MsProductoApplication|Tomcat started on port|Exposing [0-9]+ endpoints beneath base path|Petición para obtener todos los productos|Obteniendo todos los productos|Petición para obtener producto|Buscando producto|Producto no encontrado|Error al obtener producto: Producto no encontrado|Error al obtener producto|Error no controlado en ms-producto).*|.*)$','$1'}%nopex%n</pattern>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="CENTRAL_LOG"/>
+    </root>
+</configuration>

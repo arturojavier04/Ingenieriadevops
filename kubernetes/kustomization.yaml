@@ -1,0 +1,40 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ep3
+
+resources:
+  - namespace.yaml
+  - mysql.yaml
+  - ms-producto.yaml
+  - prometheus.yaml
+  - grafana.yaml
+  - loki.yaml
+  - grafana-loki.yaml
+
+generatorOptions:
+  disableNameSuffixHash: true
+
+configMapGenerator:
+  - name: grafana-dashboard
+    files:
+      - dashboard-ms-producto.json
+  - name: loki-config
+    files:
+      - loki.yaml=conf/loki.yaml
+  - name: logback-config
+    files:
+      - logback.xml
+  - name: alloy-config
+    files:
+      - config.alloy
+
+patches:
+  - path: logging-patch.yaml
+    target:
+      kind: Deployment
+      name: ms-producto
+  - path: grafana-loki-patch.yaml
+    target:
+      kind: Deployment
+      name: grafana
