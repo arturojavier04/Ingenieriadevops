@@ -1,0 +1,37 @@
+loki.source.file "ms_producto" {
+  targets = [{
+    __path__  = "/var/log/ms-producto/ms-producto.log",
+    service   = "ms-producto",
+    container = sys.env("EP3_COMPOSE_PROJECT") + "-ms-producto-1",
+    project   = sys.env("EP3_COMPOSE_PROJECT"),
+  }]
+  file_match {
+    enabled = true
+    sync_period = "5s"
+  }
+  forward_to = [loki.process.ms_producto.receiver]
+}
+
+loki.process "ms_producto" {
+  forward_to = [loki.write.local.receiver]
+
+  stage.regex {
+    expression = "^(?P<timestamp>\\S+) (?P<level>INFO|WARN|ERROR) "
+  }
+  stage.timestamp {
+    source = "timestamp"
+    format = "RFC3339Nano"
+  }
+  stage.labels {
+    values = { level = "" }
+  }
+  stage.label_drop {
+    values = ["filename"]
+  }
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

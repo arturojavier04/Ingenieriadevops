@@ -1,0 +1,88 @@
+services:
+  ms-producto:
+    environment:
+      LOGGING_CONFIG: file:/etc/ep3/logback.xml
+    volumes:
+      - ./observabilidad/logback.xml:/etc/ep3/logback.xml:ro
+      - producto_logs:/app/logs
+
+  prometheus:
+    image: prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./observabilidad/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+    depends_on:
+      - ms-producto
+      - ci-metrics-exporter
+
+  grafana:
+    image: grafana/grafana@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./observabilidad/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observabilidad/grafana/dashboard-ms-producto.json:/var/lib/grafana/dashboards/dashboard-ms-producto.json:ro
+      - ./observabilidad/grafana/dashboard-ci-cd.json:/var/lib/grafana/dashboards/dashboard-ci-cd.json:ro
+      - ./observabilidad/grafana/dashboard-logs.json:/var/lib/grafana/dashboards/dashboard-logs.json:ro
+    networks:
+      - default
+      - logging
+    depends_on:
+      - prometheus
+
+  ci-metrics-exporter:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "-u", "/app/ci_metrics_exporter.py"]
+    environment:
+      GITHUB_REPOSITORY: arturojavier04/Ingenieriadevops
+      GITHUB_BRANCH: feature/ep3-observabilidad
+      GITHUB_WORKFLOW: ci-cd.yml
+    volumes:
+      - ./observabilidad/ci_metrics_exporter.py:/app/ci_metrics_exporter.py:ro
+    # Port 9109 is available only inside the Docker network; do not expose it publicly.
+
+  loki:
+    image: grafana/loki:3.7.11
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/ep3.yaml"]
+    volumes:
+      - ./observabilidad/loki.yaml:/etc/loki/ep3.yaml:ro
+      - loki_data:/loki
+    networks: [logging]
+    mem_limit: 512m
+
+  alloy:
+    image: grafana/alloy:v1.22.0
+    restart: unless-stopped
+    command: ["run", "--storage.path=/var/lib/alloy/data", "/etc/alloy/config.alloy"]
+    environment:
+      EP3_COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME}
+    volumes:
+      - ./observabilidad/config.alloy:/etc/alloy/config.alloy:ro
+      - producto_logs:/var/log/ms-producto:ro
+      - alloy_data:/var/lib/alloy/data
+    depends_on:
+      - loki
+      - ms-producto
+    networks: [logging]
+    mem_limit: 256m
+
+networks:
+  logging:
+    internal: true
+
+volumes:
+  prometheus_data:
+  grafana_data:
+  producto_logs:
+  loki_data:
+  alloy_data:

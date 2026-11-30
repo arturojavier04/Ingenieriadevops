@@ -1,0 +1,9 @@
+# Optional overlay. The token file is supplied locally after authorization.
+services:
+  ci-metrics-exporter:
+    secrets:
+      - ep3_github_actions_token
+
+secrets:
+  ep3_github_actions_token:
+    file: ${EP3_GITHUB_ACTIONS_TOKEN_FILE:?Set the path of the authorized local token file}

@@ -1,0 +1,12 @@
+
+apiVersion: 1
+
+providers:
+  - name: EP3 DevOps
+    orgId: 1
+    folder: EP3 DevOps
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

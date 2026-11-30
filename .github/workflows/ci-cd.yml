@@ -1,19 +1,136 @@
 
-name: EP2 - Pipeline CI/CD ms-producto
-
+name: EP3 - Pipeline CI/CD ms-producto
 
 on:
   push:
-    branches: [main, develop]
-  pull_request:
-    branches: [main, develop]
-  workflow_dispatch:
+    branches:
+      - main
+      - develop
+      - feature/ep3-observabilidad
 
+  pull_request:
+    branches:
+      - main
+      - develop
+      - feature/ep3-observabilidad
+
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+
+  # ==========================================
+  # 1. SONARQUBE - CALIDAD DEL CODIGO
+  # ==========================================
+  sonarqube:
+    name: Analisis de calidad SonarQube
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: ms-producto/pom.xml
+
+      - name: Compilar y ejecutar pruebas
+        working-directory: ms-producto
+        run: mvn -B -ntp clean verify
+
+      - name: Verificar reporte de cobertura JaCoCo
+        working-directory: ms-producto
+        run: |
+          echo "Comprobando reporte JaCoCo..."
+          test -s target/site/jacoco/jacoco.xml
+          ls -lh target/site/jacoco/jacoco.xml
+          echo "Reporte de cobertura generado correctamente"
+
+      - name: Autenticar con SonarQube Cloud
+        id: sonar-auth
+        uses: SonarSource/sonarqube-auth-action@v1
+
+      - name: Analizar codigo y comprobar Quality Gate
+        working-directory: ms-producto
+        env:
+          SONAR_ORGANIZATION: ${{ steps.sonar-auth.outputs.organization }}
+          SONAR_PROJECT_KEY: ${{ steps.sonar-auth.outputs.project-key }}
+        run: |
+          mvn -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+            -Dsonar.organization="$SONAR_ORGANIZATION" \
+            -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
+            -Dsonar.host.url=https://sonarcloud.io \
+            -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml \
+            -Dsonar.qualitygate.wait=true
+
+  # ==========================================
+  # 2. TRIVY - ANALISIS DE VULNERABILIDADES
+  # ==========================================
+  vulnerabilidades:
+    name: Analisis de vulnerabilidades Trivy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 21 y cache Maven
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: ms-producto/pom.xml
+
+      - name: Preparar dependencias Maven
+        working-directory: ms-producto
+        run: mvn -B -ntp dependency:resolve
+
+      - name: Analizar dependencias con Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: ms-producto
+          scanners: vuln
+          format: table
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          version: v0.76.2
+          timeout: 10m
+
+  # ==========================================
+  # 3. AUDITORIA AUTOMATIZADA DE SEGURIDAD
+  # ==========================================
+  auditoria:
+    name: Auditoria de seguridad EP3
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Ejecutar politicas de seguridad
+        run: python3 scripts/auditoria_ep3.py
+
+      - name: Ejecutar pruebas Python de auditoria y metricas CI/CD
+        run: python3 -B -m unittest discover -s scripts -p 'test_*.py' -v
+
+  # ==========================================
+  # 4. PRUEBAS AUTOMATIZADAS Y GENERACION JAR
+  # ==========================================
   pruebas:
     name: Pruebas automatizadas
     runs-on: ubuntu-latest
@@ -37,6 +154,25 @@ jobs:
       - name: Ejecutar pruebas y construir JAR
         run: mvn -B -ntp clean verify
 
+      - name: Generar metricas de cobertura de CI
+        run: python3 ../scripts/ci_metrics.py coverage target/ci-metrics/coverage.json
+
+      - name: Publicar metricas de cobertura de CI
+        uses: actions/upload-artifact@v4
+        with:
+          name: ep3-coverage-${{ github.run_attempt }}
+          path: ms-producto/target/ci-metrics/coverage.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Guardar JAR para despliegue
+        uses: actions/upload-artifact@v4
+        with:
+          name: ms-producto-jar
+          path: ms-producto/target/*.jar
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Guardar resultados de pruebas
         if: always()
         uses: actions/upload-artifact@v4
@@ -45,9 +181,17 @@ jobs:
           path: ms-producto/target/surefire-reports/
           if-no-files-found: ignore
 
+  # ==========================================
+  # 5. DESPLIEGUE DOCKER
+  # ==========================================
   despliegue:
     name: Despliegue simulado con Docker
-    needs: pruebas
+    needs:
+      - pruebas
+      - auditoria
+      - vulnerabilidades
+      - sonarqube
+
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
 
@@ -59,6 +203,12 @@ jobs:
       - name: Descargar repositorio
         uses: actions/checkout@v7
 
+      - name: Recuperar JAR compilado
+        uses: actions/download-artifact@v4
+        with:
+          name: ms-producto-jar
+          path: ms-producto/target
+
       - name: Comprobar Docker
         run: |
           docker --version
@@ -66,47 +216,39 @@ jobs:
 
       - name: Construir imagen Docker
         run: |
-          echo "Directorio actual:"
-          pwd
+          echo "Comprobando JAR generado:"
+          ls -lh target/*.jar
 
-          echo "Archivos disponibles:"
-          ls -la
-
-          echo "Comprobando Dockerfile:"
-          test -f Dockerfile
-
+          echo "Construyendo imagen sin recompilar Maven:"
           docker build \
+            -f Dockerfile.ci \
             -t ms-producto:ep2 \
-            -t ms-producto:${{ github.sha }} .
+            -t ms-producto:${{ github.sha }} \
+            target
 
       - name: Crear credenciales temporales
         run: |
           echo "MYSQL_PASSWORD=$(openssl rand -hex 20)" >> "$GITHUB_ENV"
           echo "MYSQL_ROOT_PASSWORD=$(openssl rand -hex 20)" >> "$GITHUB_ENV"
 
-      - name: Desplegar contenedores
-        run: docker compose up -d --no-build
+      - name: Descargar imagen MySQL antes de medir
+        run: docker compose pull mysql
+
+      - name: Medir despliegue simulado hasta HTTP 200
+        id: medir_despliegue
+        run: python3 ../scripts/ci_metrics.py deployment target/ci-metrics/deployment.json
+
+      - name: Publicar metricas del despliegue simulado
+        if: ${{ !cancelled() && (steps.medir_despliegue.outcome == 'success' || steps.medir_despliegue.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ep3-deployment-${{ github.run_attempt }}
+          path: ms-producto/target/ci-metrics/deployment.json
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Comprobar servicios
         run: docker compose ps
-
-      - name: Verificar respuesta de la API
-        run: |
-          for intento in {1..30}; do
-            codigo=$(curl -s -o /dev/null -w "%{http_code}" \
-              http://localhost:8083/api/productos || true)
-
-            if [ "$codigo" = "200" ]; then
-              echo "API funcionando correctamente: HTTP 200"
-              exit 0
-            fi
-
-            echo "Esperando API. Intento $intento"
-            sleep 3
-          done
-
-          echo "ERROR: La API no respondió correctamente"
-          exit 1
 
       - name: Mostrar registros si hay errores
         if: failure()

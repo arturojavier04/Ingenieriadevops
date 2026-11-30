@@ -1,0 +1,184 @@
+{
+  "uid": "ep3-cicd-metrics",
+  "title": "EP3 - Métricas CI/CD",
+  "tags": [
+    "ep3",
+    "ci-cd",
+    "jacoco"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "1m",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Workflow completo",
+      "description": "Inicio del intento en GitHub Actions hasta el fin del último job ejecutado.",
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "gridPos": {"x":0,"y":0,"w":8,"h":5},
+      "targets": [{"refId":"A","expr":"ep3_workflow_duration_seconds","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"s","noValue":"No disponible"}},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"graphMode":"none","textMode":"value","colorMode":"none"}
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Job Docker completo",
+      "description": "Inicio y fin del job Despliegue simulado con Docker, incluidos preparación y cierre.",
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "gridPos": {"x":8,"y":0,"w":8,"h":5},
+      "targets": [{"refId":"A","expr":"ep3_docker_job_duration_seconds","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"s","noValue":"No disponible"}},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"graphMode":"none","textMode":"value","colorMode":"none"}
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Despliegue Docker simulado",
+      "description": "Desde Docker Compose up hasta HTTP 200 o fallo. La descarga de imágenes ocurre antes. Consulta el resultado para interpretar la duración.",
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "gridPos": {"x":16,"y":0,"w":8,"h":5},
+      "targets": [{"refId":"A","expr":"ep3_simulated_deployment_duration_seconds","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"s","noValue":"No disponible"}},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"graphMode":"none","textMode":"value","colorMode":"none"}
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Cobertura de líneas desde CI",
+      "description": "Contadores globales del XML JaCoCo generado por el job de pruebas del mismo intento.",
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "gridPos": {"x":0,"y":5,"w":8,"h":5},
+      "targets": [{"refId":"A","expr":"ep3_ci_jacoco_line_coverage_percent","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"percent","noValue":"No disponible"}},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"graphMode":"none","textMode":"value","colorMode":"none"}
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Resultado del despliegue",
+      "description": "Resultado registrado por el intento de Docker Compose y la comprobación HTTP.",
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "gridPos": {"x":8,"y":5,"w":8,"h":5},
+      "targets": [{"refId":"A","expr":"ep3_simulated_deployment_success","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"none","noValue":"No disponible","mappings":[{"type":"value","options":{"0":{"text":"Falló"},"1":{"text":"Disponible"}}}]}},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"graphMode":"none","textMode":"value","colorMode":"none"}
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Datos de despliegue",
+      "description": "Disponibilidad del artefacto de medición del despliegue simulado.",
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "gridPos": {"x":16,"y":5,"w":8,"h":5},
+      "targets": [{"refId":"A","expr":"ep3_ci_deployment_status","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"none","noValue":"No disponible","mappings":[{"type":"value","options":{"0":{"text":"Sin datos"},"1":{"text":"Disponible"},"2":{"text":"Artefacto ausente"},"3":{"text":"Requiere autorización"},"4":{"text":"Error de lectura"},"5":{"text":"Desactualizado"}}}]}},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"graphMode":"none","textMode":"value","colorMode":"none"}
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Datos de cobertura",
+      "description": "Disponibilidad del artefacto de cobertura de CI.",
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "gridPos": {"x":0,"y":10,"w":8,"h":5},
+      "targets": [{"refId":"A","expr":"ep3_ci_coverage_status","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"none","noValue":"No disponible","mappings":[{"type":"value","options":{"0":{"text":"Sin datos"},"1":{"text":"Disponible"},"2":{"text":"Artefacto ausente"},"3":{"text":"Requiere autorización"},"4":{"text":"Error de lectura"},"5":{"text":"Desactualizado"}}}]}},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"graphMode":"none","textMode":"value","colorMode":"none"}
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Antigüedad de la ejecución",
+      "description": "Datos de una ejecución completada hace más de siete días se marcan como antiguos.",
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "gridPos": {"x":8,"y":10,"w":8,"h":5},
+      "targets": [{"refId":"A","expr":"ep3_ci_stale","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"none","noValue":"No disponible","mappings":[{"type":"value","options":{"0":{"text":"Vigente"},"1":{"text":"Desactualizada"}}}]}},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"graphMode":"none","textMode":"value","colorMode":"none"}
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "Número de ejecución",
+      "description": "Número visible en GitHub Actions.",
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "gridPos": {"x":16,"y":10,"w":8,"h":5},
+      "targets": [{"refId":"A","expr":"ep3_github_run_number","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"none","noValue":"No disponible"}},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"graphMode":"none","textMode":"value","colorMode":"none"}
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "ID de ejecución",
+      "description": "Identificador de GitHub Actions incluido en los artefactos.",
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "gridPos": {"x":0,"y":15,"w":8,"h":5},
+      "targets": [{"refId":"A","expr":"ep3_github_run_id","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"none","noValue":"No disponible","links":[{"title":"Abrir ejecución","url":"https://github.com/arturojavier04/Ingenieriadevops/actions/runs/${__value.raw}"}]}},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"graphMode":"none","textMode":"value","colorMode":"none"}
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "Intento",
+      "description": "Número de intento dentro de la ejecución seleccionada.",
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "gridPos": {"x":8,"y":15,"w":8,"h":5},
+      "targets": [{"refId":"A","expr":"ep3_github_run_attempt","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"none","noValue":"No disponible"}},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"graphMode":"none","textMode":"value","colorMode":"none"}
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "Commit",
+      "description": "SHA de Git de la ejecución seleccionada.",
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "gridPos": {"x":16,"y":15,"w":8,"h":5},
+      "targets": [{"refId":"A","expr":"ep3_ci_run_info","instant":true,"range":false,"legendFormat":"{{commit}}"}],
+      "fieldConfig": {"defaults":{"unit":"none","noValue":"No disponible"}},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"graphMode":"none","textMode":"name","colorMode":"none"}
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "Última consulta válida",
+      "description": "Fecha en que se actualizaron los metadatos del exportador.",
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "gridPos": {"x":0,"y":20,"w":8,"h":5},
+      "targets": [{"refId":"A","expr":"ep3_ci_last_refresh_timestamp_seconds * 1000","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"dateTimeAsIso","noValue":"No disponible"}},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"graphMode":"none","textMode":"value","colorMode":"none"}
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "Fin de la ejecución",
+      "description": "Fecha de término del último job ejecutado del intento.",
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "gridPos": {"x":8,"y":20,"w":8,"h":5},
+      "targets": [{"refId":"A","expr":"ep3_ci_run_completed_timestamp_seconds * 1000","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"dateTimeAsIso","noValue":"No disponible"}},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"graphMode":"none","textMode":"value","colorMode":"none"}
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "API de GitHub Actions",
+      "description": "Estado de la última lectura de metadatos.",
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "gridPos": {"x":16,"y":20,"w":8,"h":5},
+      "targets": [{"refId":"A","expr":"ep3_github_api_ok","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"none","noValue":"No disponible","mappings":[{"type":"value","options":{"0":{"text":"Error"},"1":{"text":"Disponible"}}}]}},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"graphMode":"none","textMode":"value","colorMode":"none"}
+    }
+  ]
+}
