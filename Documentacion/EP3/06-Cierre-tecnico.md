@@ -46,3 +46,69 @@ Archivos históricos cuyo propósito actual puede revisar el equipo: `ms-product
 | Claude | Mencionada en el README histórico por el equipo como apoyo de sintaxis y comandos. Los integrantes deben confirmar su alcance y la referencia aplicable |
 
 La declaración final y su validación corresponden a los integrantes.
+
+## Resultados de las validaciones finales
+
+### Validacion positiva
+
+- Ejecucion GitHub Actions: #47, intento 2.
+- Run ID: 46319604799.
+- Commit: 684429e44b3f5da1ced79f880a6394bf67728fe6.
+- Cinco jobs aprobados.
+- 24 pruebas Java y 21 pruebas Python aprobadas.
+- Cobertura de lineas: 94,97%.
+- Cobertura de ramas: 95%.
+- Cobertura de instrucciones: 97,22%.
+- Umbrales JaCoCo: 80% de lineas y 70% de ramas.
+- Quality Gate y Trivy aprobados.
+- Duracion del job Docker: 55 segundos.
+- Despliegue efectivo simulado: 25,82 segundos.
+
+Evidencia: [Pipeline positivo #47](https://github.com/arturojavier04/Ingenieriadevops/actions/runs/46319604799/attempts/2).
+
+### Validacion negativa
+
+- Ejecucion GitHub Actions: #49, intento 1.
+- Run ID: 46324861939.
+- Rama: test/ep3-validacion-negativa.
+- Commit: aa4ef44084671511f5f8e03e66c2ccd79e541311.
+- Activacion mediante workflow_dispatch.
+- Umbral temporal de cobertura de lineas: 100%.
+- Las 24 pruebas Java aprobaron.
+- JaCoCo rechazo la cobertura obtenida.
+- Maven finalizo con codigo 1.
+- Auditoria y Trivy aprobaron.
+- El despliegue Docker fue omitido por dependencias fallidas.
+- La rama original conservo sus umbrales y su codigo.
+
+Evidencia: [Pipeline negativo #49](https://github.com/arturojavier04/Ingenieriadevops/actions/runs/46324861939).
+
+### Observabilidad local
+
+- Siete servicios Docker operativos.
+- Dos targets Prometheus en estado UP.
+- Tres dashboards Grafana disponibles.
+- Actuator Health en estado UP.
+- Metricas de CPU, memoria JVM y solicitudes HTTP verificadas.
+- Centralizacion de logs mediante Alloy y Loki.
+- Error HTTP 404 correlacionado con su registro ERROR.
+- Exportador CI/CD asociado a la ejecucion positiva #47.
+- Duracion del workflow registrada en Prometheus: 132 segundos.
+
+### Pendientes de integracion
+
+- Autorizar la descarga automatica de artefactos desde GitHub.
+- El PAT del colaborador autentica correctamente, pero la descarga devuelve HTTP 403.
+- La cobertura y el despliegue efectivo fueron confirmados en los artefactos, aunque todavia no aparecen automaticamente en Grafana.
+- Integrar las evidencias de Kubernetes y cloud.
+- Verificar administrativamente las reglas de proteccion vigentes.
+- Revisar y fusionar el PR #22 cuando corresponda.
+- Mantener el PR #23 sin fusionar por tratarse de una prueba negativa.
+- Revisar advertencias de obsolescencia de acciones de GitHub.
+- Completar las conclusiones, justificaciones y reflexiones personales por parte del equipo.
+
+### Evidencias recopiladas
+
+Se incorporaron 20 capturas nuevas, conservando las 20 capturas historicas.
+
+Consultar la [matriz de evidencias](evidencias/Matriz-IE1-IE6.md).

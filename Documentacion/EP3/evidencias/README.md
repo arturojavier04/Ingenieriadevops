@@ -60,3 +60,21 @@ Este índice conserva capturas históricas. Los resultados vigentes, los comando
 | `pipeline/03-trivy-falla-bloquea-despliegue.png` | `Captura de pantalla 2026-11-29 124425.png` |
 
 
+
+## Evidencias finales EP3
+
+Se incorporaron 20 capturas nuevas y se conservaron las 20 historicas.
+
+La documentacion contiene evidencias de:
+
+- Monitoreo mediante Actuator, Prometheus y Grafana.
+- Centralizacion de errores mediante Alloy y Loki.
+- Metricas de GitHub Actions.
+- Cobertura y pruebas automatizadas.
+- Auditoria de seguridad.
+- Bloqueo automatico del despliegue.
+- Proteccion de Pull Requests.
+
+Consultar la [matriz actualizada de evidencias](Matriz-IE1-IE6.md#evidencias-finales-verificadas---ep3).
+
+Los resultados pendientes de autorizacion y de integracion cloud permanecen identificados en la matriz.
