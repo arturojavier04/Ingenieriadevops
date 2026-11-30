@@ -158,7 +158,7 @@ jobs:
         run: python3 ../scripts/ci_metrics.py coverage target/ci-metrics/coverage.json
 
       - name: Publicar metricas de cobertura de CI
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ep3-coverage-${{ github.run_attempt }}
           path: ms-producto/target/ci-metrics/coverage.json
@@ -166,7 +166,7 @@ jobs:
           retention-days: 7
 
       - name: Guardar JAR para despliegue
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ms-producto-jar
           path: ms-producto/target/*.jar
@@ -175,7 +175,7 @@ jobs:
 
       - name: Guardar resultados de pruebas
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reportes-junit
           path: ms-producto/target/surefire-reports/
@@ -240,7 +240,7 @@ jobs:
 
       - name: Publicar metricas del despliegue simulado
         if: ${{ !cancelled() && (steps.medir_despliegue.outcome == 'success' || steps.medir_despliegue.outcome == 'failure') }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ep3-deployment-${{ github.run_attempt }}
           path: ms-producto/target/ci-metrics/deployment.json
